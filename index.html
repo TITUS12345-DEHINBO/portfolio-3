@@ -769,19 +769,27 @@
   </nav>
 
   <!-- Mobile Menu -->
-  <div id="mobile-menu" class="fixed inset-0 z-40 bg-background pt-24 px-6 hidden md:hidden">
-    <button onclick="toggleMenu()" class="absolute top-6 right-6 p-2"><i data-lucide="x"></i></button>
-    <ul class="space-y-6 text-center">
+  <!-- Backdrop -->
+  <div id="menu-backdrop" class="fixed inset-0 z-30 bg-black/40 hidden md:hidden" onclick="toggleMenu()"></div>
+  
+  <!-- Drawer -->
+  <div id="mobile-menu" class="fixed top-0 left-0 bottom-0 z-40 w-64 md:hidden
+    bg-background/90 backdrop-blur-md border-r border-border
+    transform -translate-x-full transition-transform duration-300 ease-in-out pt-20 px-6">
+    <button onclick="toggleMenu()" class="absolute top-5 right-4 p-2">
+      <i data-lucide="x"></i>
+    </button>
+    <ul class="space-y-6">
       <li><button onclick="scrollToSection('home')"
-          class="text-2xl font-semibold hover:text-primary transition-colors">Home</button></li>
+          class="text-xl font-semibold hover:text-primary transition-colors">Home</button></li>
       <li><button onclick="scrollToSection('about')"
-          class="text-2xl font-semibold hover:text-primary transition-colors">About</button></li>
+          class="text-xl font-semibold hover:text-primary transition-colors">About</button></li>
       <li><button onclick="scrollToSection('skills')"
-          class="text-2xl font-semibold hover:text-primary transition-colors">Skills</button></li>
+          class="text-xl font-semibold hover:text-primary transition-colors">Skills</button></li>
       <li><button onclick="scrollToSection('projects')"
-          class="text-2xl font-semibold hover:text-primary transition-colors">Projects</button></li>
+          class="text-xl font-semibold hover:text-primary transition-colors">Projects</button></li>
       <li><button onclick="scrollToSection('contact')"
-          class="text-2xl font-semibold hover:text-primary transition-colors">Contact</button></li>
+          class="text-xl font-semibold hover:text-primary transition-colors">Contact</button></li>
     </ul>
   </div>
 
@@ -984,13 +992,24 @@
       const offset = document.getElementById('navbar').offsetHeight;
       window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - offset, behavior: 'smooth' });
       const menu = document.getElementById('mobile-menu');
-      if (!menu.classList.contains('hidden')) toggleMenu();
+      if (!menu.classList.contains('-translate-x-full')) toggleMenu();
     }
-    function toggleMenu() {
-      const menu = document.getElementById('mobile-menu');
-      const hidden = menu.classList.toggle('hidden');
-      document.body.style.overflow = hidden ? '' : 'hidden';
-    }
+    // NEW
+      function toggleMenu() {
+        const menu = document.getElementById('mobile-menu');
+        const backdrop = document.getElementById('menu-backdrop');
+        const isOpen = !menu.classList.contains('-translate-x-full');
+
+        if (isOpen) {
+          menu.classList.add('-translate-x-full');
+          backdrop.classList.add('hidden');
+          document.body.style.overflow = '';
+        } else {
+          menu.classList.remove('-translate-x-full');
+          backdrop.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+        }
+      }
     function initTheme() {
       if ((localStorage.getItem('theme') || 'light') === 'dark')
         document.documentElement.classList.add('dark');
