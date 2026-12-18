@@ -963,6 +963,7 @@
       { name: 'Responsive Design', level: 20 }, { name: 'Git & GitHub', level: 45 },
       { name: 'UI/UX Design', level: 50 }, { name: 'PROMPT AI', level: 80 },
     ];
+    
     const projectsData = [
       { id: '01', title: 'Rock Paper Scissors', desc: 'A simple interactive game built with JavaScript, HTML and CSS.', tech: ['HTML', 'CSS', 'JS'], img: 'https://static.vecteezy.com/system/resources/thumbnails/000/690/792/small_2x/rock-paper-scissors-hand-icons.jpg', link: 'https://titus12345-dehinbo.github.io/ROCK-PAPER-SCISSORS/' },
       { id: '02', title: 'Music Landing Page', desc: 'A modern website layout for a music platform. Sleek and professional.', tech: ['HTML', 'CSS', 'JS'], status: 'In Progress', img: 'https://miaoda-site-img.s3cdn.medo.dev/images/KLing_ad9c0daf-2587-4b20-85c6-531620c0a4bf.jpg', link: '#' },
@@ -1087,19 +1088,23 @@
       }, { threshold: 0.1 });
       document.querySelectorAll('.section-reveal').forEach(el => revealObs.observe(el));
 
+      
+      const ratios = {};
       const linkObs = new IntersectionObserver(entries => {
         entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            const id = entry.target.getAttribute('id');
-            document.querySelectorAll('.nav-link').forEach(link => {
-              link.classList.toggle('active', link.id === `nav-${id}`);
-            });
-          }
+          ratios[entry.target.id] = entry.intersectionRatio;
         });
-      }, { threshold: 0.5 });
+        const mostVisibleId = Object.keys(ratios).reduce((a, b) =>
+          ratios[a] > ratios[b] ? a : b
+        );
+        document.querySelectorAll('.nav-link').forEach(link => {
+          link.classList.toggle('active', link.id === `nav-${mostVisibleId}`);
+        });
+      }, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] });
       document.querySelectorAll('section[id]').forEach(s => linkObs.observe(s));
     }
 
+    
     document.getElementById('contact-form').addEventListener('submit', e => {
       e.preventDefault();
       const name = document.getElementById('name').value;
