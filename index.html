@@ -702,6 +702,24 @@
     .footer-nav button:hover {
       color: var(--primary);
     }
+    /* PROJECT POPUP */
+    .project-card { cursor: pointer; }
+    #project-modal {
+      margin: auto; padding: 0; width: min(92vw, 640px); max-height: 90vh; overflow-y: auto;
+      border: 1px solid var(--border); border-radius: 1rem;
+      background: var(--background); color: inherit;
+    }
+    #project-modal::backdrop { background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); }
+    #project-modal[open] { animation: pop 0.25s ease; }
+    @keyframes pop { from { opacity: 0; transform: scale(0.92); } }
+    .modal-img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+    .modal-body { padding: clamp(1rem, 4vw, 2rem); }
+    .modal-body h3 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .modal-body p { color: var(--secondary); line-height: 1.7; margin-bottom: 1rem; }
+    .modal-close {
+      position: absolute; top: 0.6rem; right: 0.6rem; width: 2.25rem; height: 2.25rem;
+      border-radius: 50%; background: rgba(0,0,0,0.65); color: #fff; font-size: 1.4rem; line-height: 1;
+    }
   </style>
   <script>
     tailwind.config = {
@@ -957,6 +975,16 @@
     </div>
   </footer>
 
+  <dialog id="project-modal" aria-labelledby="modal-title">
+    <button class="modal-close" aria-label="Close" onclick="this.closest('dialog').close()">&times;</button>
+    <img id="modal-img" class="modal-img" src="" alt="">
+    <div class="modal-body">
+      <h3 id="modal-title"></h3>
+      <p id="modal-desc"></p>
+      <div class="card-tech" id="modal-tech"></div>
+      <div id="modal-action"></div>
+    </div>
+  </dialog>
   <script>
     const skillsData = [
       { name: 'HTML5', level: 60 }, { name: 'CSS3', level: 50 }, { name: 'JavaScript', level: 20 },
@@ -973,7 +1001,7 @@
       { id: '06', title: 'Cloth Brand', desc: 'T-CLOTH is a modern online clothing store for stylish fashion.', tech: ['HTML', 'CSS', 'JS'], img: 'https://miaoda-site-img.s3cdn.medo.dev/images/KLing_f7f67e45-a039-4f6e-9b91-a6cf9408f708.jpg', link: 'https://titus12345-dehinbo.github.io/T-CLOTH/' },
       { id: '07', title: 'T-HOTEL Brand', desc: 'T-HOTEL is a modern online Hotel for full time relaxation and fun.', tech: ['HTML', 'CSS', 'JS'], img: 'https://miaoda-site-img.s3cdn.medo.dev/images/KLing_c70719b9-6b63-4e12-8b2c-46b4df5259e6.jpg', link: 'https://titus12345-dehinbo.github.io/T-HOTEL/' },
       { id: '08', title: 'T-CARS Brand', desc: 'T-Cars is a trusted automotive brand and dealership dedicated to connecting customers with quality vehicles and exceptional service.', tech: ['HTML', 'CSS', 'JS'], img: 'https://images.unsplash.com/photo-1592198084033-aade902d1aae?w=800&q=80', link: 'https://titus12345-dehinbo.github.io/T-CARS/' },
-      { id: '09', title: 'JBRAIDS', desc: 'A five-page sample website for a hair salon in Wuse 2, Abuja, with pages for services, experiences, a gallery and contact details. It includes a booking form that prepares a WhatsApp message, a mobile-friendly layout and smooth scroll effects..', tech: ['HTML', 'CSS', 'JS'], img: 'https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQF7GeFxXn1egrXNGox_ge36VYdLO8SpU83KeBkBG3iKKDAdFP_lqZwuXPTmvKZ4okdx6qNCacHj4d_clAPjMfeOHqQy-YpxX2HmXUJC2_TLWX5AW75F_EgWQ&usqp=CAc', link: 'https://jbraids-sample.pages.dev/' },
+      { id: '09', title: 'JBRAIDS', desc: 'A five-page sample website for a hair salon in Wuse 2, Abuja, with pages for services, experiences, a gallery and contact details. It includes a booking form that prepares a WhatsApp message, a mobile-friendly layout and smooth scroll effects.', tech: ['HTML', 'CSS', 'JS'], img: 'https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQF7GeFxXn1egrXNGox_ge36VYdLO8SpU83KeBkBG3iKKDAdFP_lqZwuXPTmvKZ4okdx6qNCacHj4d_clAPjMfeOHqQy-YpxX2HmXUJC2_TLWX5AW75F_EgWQ&usqp=CAc', link: 'https://jbraids-sample.pages.dev/' },
     ];
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -1037,6 +1065,23 @@
       });
     }
 
+    const modal = document.getElementById('project-modal');
+    function openProject(p) {
+      document.getElementById('modal-img').src = p.img;
+      document.getElementById('modal-img').alt = p.title;
+      document.getElementById('modal-title').textContent = p.title;
+      document.getElementById('modal-desc').textContent = p.desc;
+      document.getElementById('modal-tech').innerHTML = p.tech.map(t => `<span class="tech-tag">${t}</span>`).join('');
+      document.getElementById('modal-action').innerHTML = p.status
+        ? `<span class="card-status">${p.status}</span>`
+        : `<a href="${p.link}" class="btn btn-primary" target="_blank" rel="noopener">Live Demo</a>`;
+      modal.showModal();
+      modal.scrollTop = 0;
+      document.body.style.overflow = 'hidden';
+    }
+    modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+    modal.addEventListener('close', () => { document.body.style.overflow = ''; });
+
     function renderProjects() {
       const grid = document.getElementById('projects-grid');
       projectsData.forEach(p => {
@@ -1053,6 +1098,9 @@
             ? `<span class="card-status">${p.status}</span>`
             : `<a href="${p.link}" class="card-link" target="_blank">Live Demo <i data-lucide="external-link"></i></a>`}
           </div>`;
+        c.tabIndex = 0;
+        c.addEventListener('click', e => { if (!e.target.closest('a')) openProject(p); });
+        c.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === c) openProject(p); });
         grid.appendChild(c);
       });
       lucide.createIcons();
